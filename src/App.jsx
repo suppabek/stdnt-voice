@@ -1,4 +1,5 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useContext, useEffect, useMemo, useState } from 'react'
+import { LangCtx, DICT, LANGS } from './i18n'
 import { supabase, configured } from './supabase'
 
 const CATS = ['School Environment', 'Education', 'Events', 'Student Activities', 'Infrastructure', 'Other']
@@ -26,6 +27,7 @@ const FALLBACK = [
   { id: 3, name: 'Founder Three', role: 'Co-founder', bio: 'Keeps the platform simple, safe and trusted.' },
 ]
 function Welcome({ next }) {
+  const t = useContext(LangCtx)
   const [founders, setF] = useState(FALLBACK)
   useEffect(() => {
     if (!configured) return
@@ -36,15 +38,15 @@ function Welcome({ next }) {
       <div className="wrap">
         <div className="top"><Logo /></div>
         <section className="hero">
-          <h1>Your voice. Your school.</h1>
-          <p>Every student deserves to be heard. Share what works, what doesn’t and what could be better, and help shape the school you spend your days in.</p>
+          <h1>{t.h1}</h1>
+          <p>{t.lead}</p>
         </section>
         <section className="sec">
-          <h2>Our Mission</h2>
-          <p className="mission">Schools improve fastest when the people inside them can speak openly. STDNT VOICE gives every student a simple, safe way to turn an opinion into a suggestion that gets read, tracked and answered.</p>
+          <h2>{t.mission}</h2>
+          <p className="mission">{t.missionText}</p>
         </section>
         <section className="sec">
-          <h2>The Founders</h2>
+          <h2>{t.founders}</h2>
           <div className="founders">
             {founders.map((f) => (
               <div className="fcard" key={f.id}>
@@ -54,7 +56,7 @@ function Welcome({ next }) {
             ))}
           </div>
         </section>
-        <div className="cta"><button className="btn big" onClick={next}>Continue →</button></div>
+        <div className="cta"><button className="btn big" onClick={next}>{t.cont}</button></div>
       </div>
     </div>
   )
@@ -62,6 +64,7 @@ function Welcome({ next }) {
 
 /* ---------- Screen 2 ---------- */
 function Submit({ back }) {
+  const t = useContext(LangCtx)
   const [anon, setAnon] = useState(true)
   const [f, setF] = useState({ name: '', title: '', body: '', category: '' })
   const [errs, setErrs] = useState({})
@@ -74,9 +77,9 @@ function Submit({ back }) {
     e.preventDefault()
     const v = { name: clean(f.name), title: clean(f.title), body: clean(f.body) }
     const er = {}
-    if (!anon && (v.name.length < 1 || v.name.length > 80)) er.name = 'Enter your name (up to 80 characters).'
-    if (v.title.length < 3 || v.title.length > 120) er.title = 'Title must be 3–120 characters.'
-    if (v.body.length < 10 || v.body.length > 3000) er.body = 'Please write 10–3000 characters.'
+    if (!anon && (v.name.length < 1 || v.name.length > 80)) er.name = t.errName
+    if (v.title.length < 3 || v.title.length > 120) er.title = t.errTitle
+    if (v.body.length < 10 || v.body.length > 3000) er.body = t.errBody
     setErrs(er); setFail('')
     if (Object.keys(er).length) return
     setBusy(true)
@@ -85,45 +88,45 @@ function Submit({ back }) {
       category: CATS.includes(f.category) ? f.category : 'Other',
     })
     setBusy(false)
-    if (error) setFail('We couldn’t send your suggestion. Check your connection and try again.')
+    if (error) setFail(t.fail)
     else setDone(true)
   }
 
   if (done) return (
     <div className="screen"><div className="wrap narrow done">
       <div className="tick" aria-hidden>✓</div>
-      <h1>Thank you for speaking up!</h1>
-      <p>Your voice has been heard. Every suggestion brings us one step closer to a better school.</p>
-      <button className="btn ghost" onClick={() => { setDone(false); setF({ name: '', title: '', body: '', category: '' }) }}>Submit another</button>
+      <h1>{t.thanks}</h1>
+      <p>{t.thanksText}</p>
+      <button className="btn ghost" onClick={() => { setDone(false); setF({ name: '', title: '', body: '', category: '' }) }}>{t.another}</button>
     </div></div>
   )
   return (
     <div className="screen"><div className="wrap narrow form">
-      <button className="back" onClick={back}>← Back</button>
-      <h1>Let’s make our school better.</h1>
-      <p className="lead">Your opinion matters. Tell us what you would like to improve.</p>
+      <button className="back" onClick={back}>{t.back}</button>
+      <h1>{t.formH1}</h1>
+      <p className="lead">{t.formLead}</p>
       <form className="card" onSubmit={go} noValidate>
         <div className="seg" role="group" aria-label="Identity">
-          <button type="button" aria-pressed={!anon} onClick={() => setAnon(false)}><b>Submit with my name</b><span>Let us follow up with you</span></button>
-          <button type="button" aria-pressed={anon} onClick={() => setAnon(true)}><b>Submit anonymously</b><span>No name is collected</span></button>
+          <button type="button" aria-pressed={!anon} onClick={() => setAnon(false)}><b>{t.withName}</b><span>{t.withNameSub}</span></button>
+          <button type="button" aria-pressed={anon} onClick={() => setAnon(true)}><b>{t.anon}</b><span>{t.anonSub}</span></button>
         </div>
         {!anon && <>
-          <label className="f" htmlFor="n">Your name</label>
+          <label className="f" htmlFor="n">{t.yourName}</label>
           <input id="n" className="in" maxLength={80} value={f.name} onChange={set('name')} autoComplete="name" />
           {errs.name && <p className="err">{errs.name}</p>}
         </>}
-        <label className="f" htmlFor="t">Suggestion title</label>
-        <input id="t" className="in" maxLength={120} value={f.title} onChange={set('title')} placeholder="e.g. Longer lunch breaks" />
+        <label className="f" htmlFor="t">{t.title}</label>
+        <input id="t" className="in" maxLength={120} value={f.title} onChange={set('title')} placeholder={t.titlePh} />
         {errs.title && <p className="err">{errs.title}</p>}
-        <label className="f" htmlFor="b">Your idea or problem</label>
-        <textarea id="b" className="in" maxLength={3000} value={f.body} onChange={set('body')} placeholder="What’s happening, and what would you change?" />
+        <label className="f" htmlFor="b">{t.idea}</label>
+        <textarea id="b" className="in" maxLength={3000} value={f.body} onChange={set('body')} placeholder={t.ideaPh} />
         {errs.body && <p className="err">{errs.body}</p>}
-        <label className="f" htmlFor="c">Category <small>(optional)</small></label>
+        <label className="f" htmlFor="c">{t.category} <small>{t.optional}</small></label>
         <select id="c" className="in" value={f.category} onChange={set('category')}>
-          <option value="">Choose a category</option>{CATS.map((c) => <option key={c}>{c}</option>)}
+          <option value="">{t.choose}</option>{CATS.map((c) => <option key={c} value={c}>{t.cats[c]}</option>)}
         </select>
         {fail && <div className="banner" role="alert">{fail}</div>}
-        <div style={{ marginTop: 24 }}><button className="btn big" disabled={busy}>{busy ? <Spin /> : 'Submit suggestion'}</button></div>
+        <div style={{ marginTop: 24 }}><button className="btn big" disabled={busy}>{busy ? <Spin /> : t.submit}</button></div>
       </form>
     </div></div>
   )
@@ -269,7 +272,7 @@ function Admin() {
 }
 
 /* ---------- App ---------- */
-export default function App() {
+function Root() {
   const [hash, setHash] = useState(location.hash)
   const [screen, setScreen] = useState('welcome')
   useEffect(() => { const h = () => setHash(location.hash); addEventListener('hashchange', h); return () => removeEventListener('hashchange', h) }, [])
@@ -279,4 +282,22 @@ export default function App() {
   )
   if (hash === '#/admin') return <Admin />
   return screen === 'welcome' ? <Welcome next={() => { setScreen('submit'); scrollTo(0, 0) }} /> : <Submit back={() => setScreen('welcome')} />
+}
+
+export default function App() {
+  const [lang, setLang] = useState(() => {
+    try { const v = localStorage.getItem('lang'); if (DICT[v]) return v } catch {}
+    const n = navigator.language || ''
+    return n.startsWith('kk') ? 'kk' : n.startsWith('ru') ? 'ru' : 'en'
+  })
+  const pick = (l) => { setLang(l); try { localStorage.setItem('lang', l) } catch {} }
+  useEffect(() => { document.documentElement.lang = lang }, [lang])
+  return (
+    <LangCtx.Provider value={DICT[lang]}>
+      <div className="lang" role="group" aria-label="Language">
+        {Object.entries(LANGS).map(([k, v]) => <button key={k} aria-pressed={k === lang} onClick={() => pick(k)}>{v}</button>)}
+      </div>
+      <Root />
+    </LangCtx.Provider>
+  )
 }

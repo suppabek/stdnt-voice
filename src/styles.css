@@ -56,3 +56,7 @@ label.f{display:block;font-weight:600;font-size:.92rem;margin:20px 0 8px}label.f
 .spin{width:18px;height:18px;border:2.5px solid rgba(255,255,255,.4);border-top-color:#fff;border-radius:50%;animation:r .7s linear infinite}@keyframes r{to{transform:rotate(360deg)}}
 @media(max-width:640px){.tools{grid-template-columns:1fr 1fr}.tools .in:first-child{grid-column:1/-1}.sg .ctrl{grid-template-columns:1fr}.seg{grid-template-columns:1fr}.wrap{padding:0 18px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+.lang{position:fixed;top:14px;right:14px;z-index:8;display:flex;gap:2px;padding:3px;border-radius:99px;background:rgba(120,125,140,.28);backdrop-filter:blur(10px)}
+.lang button{border:0;background:transparent;color:inherit;font-size:.78rem;font-weight:600;padding:6px 10px;border-radius:99px;cursor:pointer;color:#98A2B3}
+.lang button[aria-pressed=true]{background:var(--blue);color:#fff}
